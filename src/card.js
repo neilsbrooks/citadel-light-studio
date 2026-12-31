@@ -1,5 +1,8 @@
-import { looks, frame } from "./looks.js";
-import { roomArt } from "./art.js";
+import { frame } from "./looks.js";
+import { spaceArt } from "./spaces.js";
+import { studioRooms, studioPins } from "./layout.js";
+import { studioOptions } from "./custom.js";
+import { renderFloor, button } from "./designer.js";
 import { Playback } from "./engine.js";
 
 // Only configuration and the current dashboard session supply entities.
@@ -28,14 +31,6 @@ function snapshot(state) {
   else if (colored(state)) return null;
   return { service: "turn_on", data };
 }
-function button(label, run, selected) {
-  const el = document.createElement("button");
-  el.type = "button";
-  el.textContent = label;
-  el.onclick = run;
-  if (selected !== undefined) el.setAttribute("aria-pressed", String(selected));
-  return el;
-}
 function wave(look) {
   const key = "wave-" + look.id;
   return `<svg aria-hidden="true" viewBox="0 0 200 66" class="wave">
@@ -48,6 +43,12 @@ function wave(look) {
   </svg>`;
 }
 class LightStudio extends HTMLElement {
+  static getStubConfig() {
+    return { type:"custom:citadel-light-studio", setup:true, show_plan:true, rooms:[] };
+  }
+  static getConfigElement() {
+    return document.createElement("citadel-light-studio-editor");
+  }
   constructor() {
     super();
     this.attachShadow({mode:"open"});
@@ -78,17 +79,19 @@ class LightStudio extends HTMLElement {
   }
   setConfig(config) {
     this.halt();
-    if (!Array.isArray(config?.rooms) || !config.rooms.length)
-      throw new Error("Add a room name and a list of light entities.");
-    const rooms = config.rooms.map(room => {
-      if (!room || typeof room.name !== "string" || !room.name.trim() ||
-          !Array.isArray(room.entities) || !room.entities.length ||
-          !room.entities.every(id => typeof id === "string" && /^light\.[a-z0-9_]+$/.test(id)))
-        throw new Error("Each room needs a name and explicit light entity IDs.");
-      return { name:room.name.trim(), entities:unique(room.entities) };
-    });
-    if (unique(["all rooms", ...rooms.map(r => r.name.toLowerCase())]).length !== rooms.length + 1)
-      throw new Error("Choose distinct names. All rooms is built in.");
+    if (config?.setup === true && Array.isArray(config.rooms) && !config.rooms.length) {
+      this.rooms = null;
+      this.shadowRoot.innerHTML = `<style>${skin}</style><ha-card><section class="studio">
+        <header class="mast"><span class="wordmark">Citadel</span></header><h2>Light Studio</h2>
+        <p>Choose a light in the editor, then select Add light and Apply layout.</p>
+      </section></ha-card>`;
+      return;
+    }
+    const rooms = studioRooms(config?.rooms);
+    const {palettes, colors} = studioOptions(config);
+    this.palettes = palettes;
+    this.colors = colors;
+    this.showPlan = config.show_plan === true;
     this.rooms = [{name:"All rooms",entities:unique(rooms.flatMap(r => r.entities))}, ...rooms];
     this.room = 1;
     this.single = null;
@@ -124,7 +127,7 @@ class LightStudio extends HTMLElement {
     this.paint();
   }
   async send(commands) {
-    if (!this.isConnected || document.hidden || !commands.length) return;
+    if (!this.isConnected || document.hidden || !commands.length || this.preview) return;
     const requests = commands.filter(c => this.targets.includes(c.id) && online(this.state(c.id)));
     const api = this.session;
     if (api?.connected === false || typeof api?.callService !== "function") throw new Error("Unavailable");
@@ -177,7 +180,21 @@ class LightStudio extends HTMLElement {
       <label>Color <input type="color"></label></div>
       <div class="tools"></div><p role="status" class="notice"></p>
       <div class="looks"></div></section></ha-card>`;
+    const surface = this.$("ha-card");
+    for (const [key,value] of Object.entries(this.colors)) surface.style.setProperty(key,value);
     this.rooms.forEach((room,index) => this.$(".rooms").append(button(room.name,() => this.select(index))));
+    if (this.showPlan) {
+      const plan = document.createElement("details");
+      plan.className = "floor";
+      plan.innerHTML = '<summary>Floor plan</summary><select aria-label="Floor"></select><div class="map"></div>';
+      this.$(".rooms").after(plan);
+      const floors = [...new Set(this.rooms.slice(1).map(r => r.layout.floor))];
+      const select = plan.querySelector("select");
+      floors.forEach(label => select.add(new Option(label,label)));
+      select.hidden = floors.length === 1;
+      select.onchange = () => this.drawPlan(select.value);
+      this.drawPlan(floors[0]);
+    }
     const slider = this.$("input[type=range]");
     slider.oninput = () => {
       this.$("output").textContent = slider.value+"%";
@@ -195,7 +212,7 @@ class LightStudio extends HTMLElement {
     const tempo = button("Speed 1×",() => {
       this.speed = this.speed === 4 ? 1 : this.speed * 2;
       tempo.textContent = "Speed " + this.speed + "×";
-      for (const look of looks.filter(item => item.seconds)) {
+      for (const look of this.palettes.filter(item => item.seconds)) {
         this.$("#" + look.id + " small").textContent = look.seconds / this.speed + " s / step · " + look.brightness + "%";
       }
       if (this.active?.seconds) this.start(this.active);
@@ -203,7 +220,7 @@ class LightStudio extends HTMLElement {
     this.$(".tools").append(this.revert,this.done,tempo,button("Stop",() => {
       this.halt(); this.note("Motion stopped. Lights keep their last setting.");
     }));
-    for (const look of looks) {
+    for (const look of this.palettes) {
       const tile = button("",() => this.start(look),false);
       tile.className = "look";
       tile.id = look.id;
@@ -215,6 +232,14 @@ class LightStudio extends HTMLElement {
     }
     this.paint();
   }
+  drawPlan(floor) {
+    this.$(".floor select").value = floor;
+    renderFloor(this.$(".map"),this.rooms.slice(1),floor,this.room-1,i => {
+      this.select(i+1);
+      this.$(".floor").open = false;
+      this.$(".floor summary").focus({preventScroll:true});
+    });
+  }
   paint() {
     if (!this.rooms || !this.$(".scene")) return;
     const ready = id => this.session?.connected !== false && online(this.state(id));
@@ -225,12 +250,17 @@ class LightStudio extends HTMLElement {
     this.$(".rooms").querySelectorAll("button").forEach((el,i) => el.setAttribute("aria-pressed",String(this.room === i)));
     const scene = this.$(".scene"), markers = this.$(".markers"), lamps = this.$(".lamps");
     scene.querySelector("svg")?.remove();
-    scene.insertAdjacentHTML("afterbegin",roomArt(this.ids.map(id => hex(this.state(id)))));
+    const room = this.rooms[this.room];
+    if (this.showPlan && this.mappedRoom !== room) {
+      this.drawPlan(room.layout?.floor ?? this.$(".floor select").value);
+      this.mappedRoom = room;
+    }
+    scene.insertAdjacentHTML("afterbegin",spaceArt(room.layout?.type,this.ids.map(id => hex(this.state(id)))));
     const focused = this.shadowRoot.activeElement;
     const refocus = focused?.dataset.ref;
     markers.replaceChildren();
     lamps.replaceChildren();
-    const positions = [[25,28],[66,42],[82,55],[49,68],[24,70],[45,26],[85,23],[10,50]];
+    const positions = studioPins(room);
     this.ids.forEach((id,i) => {
       const label = this.label(id), selected = this.single === id;
       const choose = () => this.select(this.room,selected ? null : id);
@@ -245,8 +275,11 @@ class LightStudio extends HTMLElement {
       dot.title = label;
       dot.setAttribute("aria-label",label);
       dot.disabled = !ready(id);
-      dot.style.left = positions[i][0]+"%";
-      dot.style.top = positions[i][1]+"%";
+      const clipped = room.layout?.pins?.[id];
+      const place = value => clipped && (value<10 || value>90)
+        ? "clamp(18px,"+value+"%,100% - 18px)" : value+"%";
+      dot.style.left = place(positions[i][0]);
+      dot.style.top = place(positions[i][1]);
       dot.style.setProperty("--color",hex(this.state(id)));
       markers.append(dot);
     });
@@ -266,8 +299,16 @@ class LightStudio extends HTMLElement {
     this.done.hidden = this.revert.hidden = !this.single;
     this.revert.disabled = !this.undo || !target.length;
     for (const tile of this.shadowRoot.querySelectorAll(".look")) tile.disabled = !colors.length;
+    if (this.preview) {
+      this.$(".muted").textContent = "Preview only. Save and leave the editor to control lights.";
+      for (const el of this.shadowRoot.querySelectorAll(".controls input,.tools button,.look")) el.disabled = true;
+    }
   }
 }
 if (!customElements.get("citadel-light-studio")) {
   customElements.define("citadel-light-studio",LightStudio);
+  window.customCards ??= [];
+  if (!window.customCards.some(item => item.type === "citadel-light-studio"))
+    window.customCards.push({type:"citadel-light-studio", name:"Citadel Light Studio",
+      description:"Choose your lights, arrange a room and play color palettes.", preview:false});
 }

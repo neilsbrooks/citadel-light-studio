@@ -9,10 +9,11 @@
       brightness:102,rgb_color:colors[i]
     }
   }]));
-  card.setConfig({rooms:[
+  let config = {type:"custom:citadel-light-studio",show_plan:true,rooms:[
     {name:"Gallery",entities:ids.slice(0,4)},
     {name:"Study",entities:ids.slice(4)}
-  ]});
+  ]};
+  card.setConfig(config);
   let mock = {states, async callService(domain,service,data) {
     const id = data.entity_id, before = mock.states[id];
     const attributes = {...before.attributes};
@@ -23,4 +24,37 @@
     card.hass = mock;
   }};
   card.hass = mock;
+  const dialog = document.querySelector("dialog");
+  document.querySelector("#edit").onclick = () => {
+    card.halt();
+    const editor = card.constructor.getConfigElement();
+    editor.demo = true;
+    editor.setConfig(config);
+    editor.hass = mock;
+    editor.open(Math.max(0,card.room-1));
+    document.querySelector("#designer").replaceChildren(editor);
+    editor.addEventListener("config-changed", event => {
+      config = event.detail.config;
+      const nextStates = {...mock.states};
+      for (const id of new Set(config.rooms.flatMap(room=>room.entities))) {
+        const number = /^light\.preview_(\d+)$/.exec(id)?.[1];
+        if (number && !nextStates[id]) nextStates[id] = {
+          entity_id:id, state:"on", attributes:{
+            friendly_name:"Preview light "+number, supported_color_modes:["rgb"], color_mode:"rgb",
+            brightness:102, rgb_color:colors[(Number(number)-1)%colors.length]
+          }
+        };
+      }
+      mock = {...mock,states:nextStates};
+      card.setConfig(config);
+      card.hass = mock;
+      card.select(editor.index+1);
+      dialog.close();
+    });
+    dialog.showModal();
+    dialog.scrollTop = 0;
+  };
+  document.querySelector("#cancel").onclick = () => dialog.close();
+  dialog.onclose = () => document.querySelector("#designer").replaceChildren();
+  if (location.hash === "#edit") document.querySelector("#edit").click();
 })();

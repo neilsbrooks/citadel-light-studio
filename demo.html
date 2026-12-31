@@ -8,9 +8,24 @@
   html{background:#0b0e17;color:#c2c9e5;font:1rem/1.6 system-ui}
   body{max-width:50rem;margin:auto;padding:clamp(.5rem,3vw,2rem)}
   p{margin:.6rem 0 1rem} b{color:#65e1b4}
+  :root{color-scheme:dark}
+  header{display:flex;align-items:center;gap:.6rem;justify-content:space-between;flex-wrap:wrap;margin:.5rem 0 1rem}
+  header p{margin:0}
+  button{font:600 .92rem system-ui;min-height:44px;padding:.55rem .9rem;background:#232844;color:#d4caff;border:1px solid #5a568b;border-radius:.78rem;cursor:pointer}
+  button:is(:hover,:focus-visible){border-color:#65e1b4}
+  button:focus-visible{outline:2px solid #65e1b4;outline-offset:2px}
+  a{color:#c9bcff;text-underline-offset:.24em}
+  dialog{color:inherit;border:0;padding:0 .4rem .5rem;border-radius:1rem;background:#0b0e17;width:min(36rem,95vw);max-height:93dvh;box-sizing:border-box}
+  dialog header{position:sticky;top:0;background:#0b0e17;z-index:5;margin:0;padding:.65rem .45rem}
+  dialog::backdrop{background:#03050bcb}
+  body:has(dialog[open]){overflow:hidden}
 </style>
-<p><b>Offline preview</b> · Sample lamps only. Try Aurora Ring, then select a light in the picture.</p>
+<header><p><b>Offline preview</b> · Sample lights only</p><a href="START-HERE.html#setup">Use my lights</a><button id="edit" aria-haspopup="dialog">Edit layout</button></header>
 <citadel-light-studio></citadel-light-studio>
+<dialog aria-label="Edit layout">
+  <header><p><b>Edit layout</b> · This demo resets on reload</p><button id="cancel">Cancel</button></header>
+  <div id="designer"></div>
+</dialog>
 <noscript>Enable JavaScript to try the offline card.</noscript>
 <script src="dist/citadel-light-studio.js"></script>
 <script src="demo.js"></script>

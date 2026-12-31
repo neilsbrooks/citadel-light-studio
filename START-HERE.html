@@ -1,0 +1,164 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'">
+<title>Set up your lights · Citadel Light Studio</title>
+<link rel="icon" href="data:,">
+<style>
+:root{color-scheme:dark;--mint:#65e1b4;--lilac:#b4a4ff;--line:#323a51;--dim:#c0c9db;background:#0b0e17;color:#f3f5ff;font:1rem/1.55 system-ui,sans-serif}
+*{box-sizing:border-box}
+body{margin:0;background:radial-gradient(ellipse at 15% 0,#1c2342,transparent 46rem)}
+main,header,footer{width:min(68rem,92%);margin:auto}
+header,footer,.actions{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:.7rem}
+header,footer{padding:1.4rem 0;border-bottom:1px solid var(--line)}
+header strong{font:italic 900 1.15rem "Segoe UI",Arial,sans-serif;letter-spacing:.14em}
+small,footer,.label{font:.84rem/1.5 "Cascadia Mono",Consolas,monospace;color:var(--dim)}
+.label{color:var(--mint);letter-spacing:.13em;text-transform:uppercase}
+.hero{display:grid;grid-template-columns:1fr 1.32fr;align-items:center;gap:2rem;padding:clamp(2rem,6vw,5rem) 0}
+h1,h2,h3,p{margin:0 0 .75rem}h1,h2,h3{letter-spacing:-.04em;line-height:1.12}
+h1{font-size:clamp(2.55rem,5.6vw,4.7rem)}em{color:var(--lilac);font-weight:520}
+h2{font-size:clamp(1.7rem,4vw,2.5rem)}
+h3{font-size:1.26rem}
+p{color:var(--dim)} strong{color:#f3f5ff}
+.actions{justify-content:flex-start;margin-top:1.4rem}
+a{color:var(--mint);text-underline-offset:.22em}
+.actions a{font-weight:650;padding:.74rem 1.1rem;border-radius:.82rem;border:1px solid var(--line);text-decoration:none;color:#f3f5ff}
+.actions a:first-child{background:var(--mint);color:#092523}
+a:hover{text-decoration:underline}
+:focus-visible{outline:3px solid var(--lilac);outline-offset:4px}
+figure{margin:0;overflow:hidden;border-radius:1.35rem;background:#151b2c;border:1px solid #404863;box-shadow:0 2rem 4rem #0408155e}
+figure svg{display:block;width:100%;height:auto}
+figcaption{display:flex;align-items:center;gap:.4rem;padding:1rem;font-size:.85rem;color:var(--dim)}
+i{width:.84rem;height:.84rem;background:var(--tint);border-radius:50%;box-shadow:0 0 .8rem var(--tint)}
+i:first-child{margin-left:auto}
+#setup{border-top:1px solid var(--line);padding:2.2rem 0;scroll-margin:1rem}
+ol{list-style:none;padding:0;margin:1.6rem 0;counter-reset:step;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1rem}
+li,details{background:#161c2b;border:1px solid var(--line);border-radius:1.15rem;padding:1.25rem;min-width:0;overflow-wrap:anywhere}
+li:before{display:block;counter-increment:step;content:counter(step,decimal-leading-zero);font:1rem/1.5 Consolas,monospace;color:var(--mint);margin-bottom:1.1rem}
+li p{font-size:.97rem}li p:last-child{margin-bottom:0}
+code{display:block;padding:.6rem;background:#0c1020;color:#d6ccff;border-radius:.55rem;font:.89rem/1.48 Consolas,monospace;user-select:all;margin:.7rem 0}
+details{margin:1rem 0;background:transparent}
+summary{cursor:pointer;font-weight:650}
+details[open] summary{margin-bottom:1rem}
+footer{border-top:1px solid var(--line);border-bottom:0}
+@media(max-width:55rem){.hero,ol{grid-template-columns:1fr}.hero{gap:1.4rem}main,header,footer{width:min(92%,40rem)}}
+@media(max-width:26rem){.actions a{width:100%;text-align:center}figcaption{font-size:.77rem}}
+</style>
+</head>
+<body>
+<header><strong>CITADEL</strong><small>Home Assistant · Preview</small></header>
+<main>
+<section class="hero" aria-labelledby="title">
+<div>
+<h1 id="title">Light <em>Studio</em></h1>
+<p>Put your lamps where you see them. Tap one in the room to change its color, or play a look across the whole space.</p>
+<div class="actions"><a href="#setup">Set up my lights ↓</a><a href="demo.html">Try sample lights ↗</a></div>
+</div>
+<figure><svg class="roomArt" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 940 400" aria-hidden="true" focusable="false">
+  <defs>
+    <radialGradient id="studio1lamp">
+    <stop stop-color="#65e1b4"/><stop offset=".45" stop-color="#65e1b4" stop-opacity=".42"/>
+    <stop offset="1" stop-color="#65e1b4" stop-opacity="0"/></radialGradient><radialGradient id="studio1sky">
+    <stop stop-color="#414d96"/><stop offset=".45" stop-color="#414d96" stop-opacity=".42"/>
+    <stop offset="1" stop-color="#414d96" stop-opacity="0"/></radialGradient><radialGradient id="studio1rim">
+    <stop stop-color="#b4a4ff"/><stop offset=".45" stop-color="#b4a4ff" stop-opacity=".42"/>
+    <stop offset="1" stop-color="#b4a4ff" stop-opacity="0"/></radialGradient><radialGradient id="studio1shine">
+    <stop stop-color="#fff9dc"/><stop offset=".45" stop-color="#fff9dc" stop-opacity=".42"/>
+    <stop offset="1" stop-color="#fff9dc" stop-opacity="0"/></radialGradient>
+    <linearGradient id="studio1twilight" x2="0" y2="1">
+      <stop stop-color="#141936"/><stop offset=".41" stop-color="#424d86"/>
+      <stop offset=".79" stop-color="#414d96"/><stop offset="1" stop-color="#f6c9b1"/>
+    </linearGradient>
+    <linearGradient id="studio1cloth" x2=".65" y2="1">
+      <stop stop-color="#65e1b4"/><stop offset=".21" stop-color="#574357"/>
+      <stop offset=".63" stop-color="#302941"/><stop offset="1" stop-color="#171829"/>
+    </linearGradient>
+    <linearGradient id="studio1frame" x2="1" y2=".4">
+      <stop stop-color="#070e1d"/><stop offset=".7" stop-color="#202338"/><stop offset="1" stop-color="#0f1424"/>
+    </linearGradient>
+  </defs>
+  <path fill="url(#studio1frame)" d="M0 0H940V400H0Z"/>
+  <ellipse cx="230" cy="133" rx="258" ry="228" fill="url(#studio1lamp)" opacity=".52"/>
+  <path d="M38 0V326M53 0V326M68 0V326M83 0V326M98 0V326M113 0V326" stroke="#070c19" stroke-width="7" opacity=".48"/>
+  <path fill="url(#studio1twilight)" d="M401 0H900V300H401Z"/>
+  <g fill="#fff"><circle cx="421" cy="6" r="1.65" opacity="0.25"/><circle cx="578" cy="23" r="0.8" opacity="0.375"/><circle cx="735" cy="74" r="0.8" opacity="0.5"/><circle cx="424" cy="30" r="0.8" opacity="0.625"/><circle cx="581" cy="20" r="0.8" opacity="0.75"/><circle cx="738" cy="44" r="0.8" opacity="0.875"/><circle cx="427" cy="102" r="0.8" opacity="0.25"/><circle cx="584" cy="65" r="0.8" opacity="0.375"/><circle cx="741" cy="62" r="1.65" opacity="0.5"/><circle cx="430" cy="93" r="0.8" opacity="0.625"/><circle cx="587" cy="29" r="0.8" opacity="0.75"/><circle cx="744" cy="128" r="0.8" opacity="0.875"/><circle cx="433" cy="132" r="0.8" opacity="0.25"/><circle cx="590" cy="41" r="0.8" opacity="0.375"/><circle cx="747" cy="113" r="0.8" opacity="0.5"/><circle cx="436" cy="90" r="0.8" opacity="0.625"/><circle cx="593" cy="101" r="1.65" opacity="0.75"/><circle cx="750" cy="17" r="0.8" opacity="0.875"/><circle cx="439" cy="96" r="0.8" opacity="0.25"/><circle cx="596" cy="80" r="0.8" opacity="0.375"/><circle cx="753" cy="98" r="0.8" opacity="0.5"/><circle cx="442" cy="21" r="0.8" opacity="0.625"/><circle cx="599" cy="107" r="0.8" opacity="0.75"/><circle cx="756" cy="98" r="0.8" opacity="0.875"/><circle cx="445" cy="123" r="1.65" opacity="0.25"/><circle cx="602" cy="53" r="0.8" opacity="0.375"/><circle cx="759" cy="17" r="0.8" opacity="0.5"/><circle cx="448" cy="15" r="0.8" opacity="0.625"/><circle cx="605" cy="47" r="0.8" opacity="0.75"/><circle cx="762" cy="113" r="0.8" opacity="0.875"/><circle cx="451" cy="84" r="0.8" opacity="0.25"/><circle cx="608" cy="89" r="0.8" opacity="0.375"/><circle cx="765" cy="128" r="1.65" opacity="0.5"/><circle cx="454" cy="72" r="0.8" opacity="0.625"/><circle cx="611" cy="50" r="0.8" opacity="0.75"/><circle cx="768" cy="62" r="0.8" opacity="0.875"/><circle cx="457" cy="108" r="0.8" opacity="0.25"/><circle cx="614" cy="59" r="0.8" opacity="0.375"/><circle cx="771" cy="44" r="0.8" opacity="0.5"/><circle cx="460" cy="63" r="0.8" opacity="0.625"/><circle cx="617" cy="116" r="1.65" opacity="0.75"/><circle cx="774" cy="74" r="0.8" opacity="0.875"/><circle cx="463" cy="66" r="0.8" opacity="0.25"/><circle cx="620" cy="92" r="0.8" opacity="0.375"/><circle cx="777" cy="23" r="0.8" opacity="0.5"/><circle cx="466" cy="117" r="0.8" opacity="0.625"/><circle cx="623" cy="116" r="0.8" opacity="0.75"/><circle cx="780" cy="20" r="0.8" opacity="0.875"/><circle cx="469" cy="87" r="1.65" opacity="0.25"/><circle cx="626" cy="59" r="0.8" opacity="0.375"/><circle cx="783" cy="65" r="0.8" opacity="0.5"/><circle cx="472" cy="105" r="0.8" opacity="0.625"/><circle cx="629" cy="50" r="0.8" opacity="0.75"/><circle cx="786" cy="29" r="0.8" opacity="0.875"/><circle cx="475" cy="42" r="0.8" opacity="0.25"/><circle cx="632" cy="89" r="0.8" opacity="0.375"/><circle cx="789" cy="41" r="1.65" opacity="0.5"/><circle cx="478" cy="27" r="0.8" opacity="0.625"/><circle cx="635" cy="47" r="0.8" opacity="0.75"/><circle cx="792" cy="101" r="0.8" opacity="0.875"/><circle cx="481" cy="60" r="0.8" opacity="0.25"/><circle cx="638" cy="53" r="0.8" opacity="0.375"/></g>
+  <ellipse cx="787" cy="75" rx="88" ry="75" fill="url(#studio1shine)" opacity=".6"/>
+  <circle cx="787" cy="75" r="23" fill="#fff5d8"/>
+  <path d="M401 142L454 120L481 135L520 126L589 165L677 132L736 152L794 117L816 124L855 97L900 127V300H401Z" fill="#41426e" opacity=".6"/>
+  <path d="M401 135L470 160L501 154L551 178L638 163L743 177L825 150L900 119V300H401Z" fill="#35355d"/>
+  <path fill="#222343" d="M543 197L581 166L591 164V120H587L599 90L611 120H607V140H616V114H624V90H619L635 47L651 90H646V119H652V105H657V124H666V105H662L677 72L692 105H688V150H699V135H696L706 111L717 135H713V171L765 193Z"/>
+  <path d="M635 50V34L654 39L635 43" fill="#262241" stroke="#262241" stroke-width="2"/>
+  <path stroke="#ffd5a0" stroke-width="3" d="M599 125v6M631 98v8M639 98v8M631 119v6M677 113v8M677 131v5M706 142v5M619 149v5M654 142v6"/>
+  <path fill="#1e2242" d="M401 177L480 207L521 185L592 157L637 163L678 152L736 178L804 199L900 151V300H401Z"/>
+  <ellipse cx="653" cy="203" rx="243" ry="58" fill="url(#studio1sky)" opacity=".83"/>
+  <ellipse cx="672" cy="204" rx="180" ry="14" fill="url(#studio1shine)" opacity=".38"/>
+  <path fill="#151a35" d="M401 165Q471 175 553 223T773 211L900 173V300H401Z"/>
+  <path fill="#0e152a" d="M401 239L443 223L454 227L466 187L479 233L503 213L515 241L559 235L671 276L790 230L798 203L803 222L824 199L837 152L850 199L873 147L900 119V300H401Z"/>
+  <path stroke="#0b1122" stroke-width="13" d="M405 0V300M518 0V300M742 0V300M895 0V300M401 276H900"/>
+  <path stroke="#414d96" stroke-width="2" opacity=".62" d="M412 0V275M525 0V275M749 0V275M405 285H896"/>
+  <path fill="#080f1e" d="M375 294H917V309H375Z"/>
+  <path fill="url(#studio1frame)" d="M295 0H451Q435 120 450 197L473 346H310Z"/>
+  <path fill="#0e1122" d="M375 0H400L388 189L419 346H371ZM867 0H940V353H842L881 160Z"/>
+  <path stroke="#b4a4ff" opacity=".45" stroke-width="3" fill="none" d="M449 0Q435 120 450 197L473 346M867 0L881 160L842 353"/>
+  <path fill="#0b1120" d="M0 329H940V400H0Z"/>
+  <ellipse cx="653" cy="339" rx="296" ry="137" fill="url(#studio1sky)" opacity=".32"/>
+  <ellipse cx="348" cy="378" rx="305" ry="33" fill="#1c2037"/>
+  <ellipse cx="329" cy="367" rx="218" ry="23" fill="url(#studio1lamp)" opacity=".23"/>
+  <path fill="#090d18" d="M230 0H234V80H230Z"/>
+  <ellipse cx="232" cy="116" rx="130" ry="112" fill="url(#studio1lamp)"/>
+  <path fill="#151727" d="M168 112Q184 68 232 68T296 112Z"/>
+  <ellipse cx="232" cy="112" rx="64" ry="8" fill="#65e1b4"/>
+  <ellipse cx="232" cy="112" rx="46" ry="5" fill="#fff6d8"/>
+  <path fill="url(#studio1lamp)" opacity=".56" d="M170 113H294L410 309H54Z"/>
+  <path fill="#090d18" d="M139 296H156L140 371H130ZM321 296H337L350 371H340Z"/>
+  <path d="M145 302L116 205Q104 167 142 162Q218 148 289 173Q315 181 310 207L303 274L355 284Q380 320 345 339L166 333Z" fill="url(#studio1cloth)" stroke="#171322" stroke-width="3"/>
+  <path fill="url(#studio1cloth)" d="M290 286L314 237Q333 224 364 237Q379 246 372 263L357 317Z"/>
+  <path fill="url(#studio1cloth)" d="M165 287Q191 265 333 280Q362 281 358 309L350 322L171 318Z"/>
+  <path d="M216 204Q246 216 269 205Q266 235 281 265Q242 277 205 262Q220 230 216 204" fill="#27364b" stroke="#b4a4ff" stroke-width="2"/>
+  <path fill="url(#studio1cloth)" d="M120 319L90 252Q83 230 110 225Q150 219 173 242L203 318Q204 334 175 335L141 334Q126 332 120 319Z"/>
+  <path d="M95 232Q132 213 170 241M141 162Q217 148 289 173" fill="none" stroke="#65e1b4" stroke-width="3" opacity=".7"/>
+  <path d="M427 279L416 359M497 279L508 359" stroke="#090d18" stroke-width="9"/>
+  <ellipse cx="462" cy="280" rx="76" ry="11" fill="#0a0e1b"/>
+  <ellipse cx="462" cy="275" rx="76" ry="9" fill="#584154"/>
+  <path stroke="#65e1b4" stroke-width="4" d="M410 272H467M415 265H472"/>
+  <path fill="#15182a" stroke="#b4a4ff" stroke-width="2" d="M480 247H505V263Q505 272 496 272H489Q480 272 480 263ZM505 251Q525 250 505 265"/>
+  <ellipse cx="786" cy="263" rx="152" ry="137" fill="url(#studio1rim)" opacity=".65"/>
+  <path fill="#0b1423" d="M716 243H864V254H716ZM726 254H853V352H726Z"/>
+  <path stroke="#b4a4ff" stroke-width="2" d="M716 243H864M729 258V348" opacity=".8"/>
+  <circle cx="774" cy="220" r="22" fill="#b4a4ff"/>
+  <circle cx="774" cy="220" r="23" fill="url(#studio1shine)"/>
+  <path fill="#070d18" d="M0 400V167Q56 185 65 267Q61 159 120 142Q117 207 68 272Q105 217 124 248Q109 271 67 281L75 310H104L90 392Z"/>
+</svg><figcaption>Citadel Glass · Sample room<i style="--tint:#65e1b4"></i><i style="--tint:#525fb6"></i><i style="--tint:#b4a4ff"></i><i style="--tint:#328d95"></i></figcaption></figure>
+</section>
+<section id="setup" aria-labelledby="steps" tabindex="-1">
+<p class="label">First light</p>
+<h2 id="steps">Start with one bulb.</h2>
+<p>Check that it already works in your Home Assistant. You’ll need dashboard editing rights and access to the configuration folder. Back up the dashboard and any file you replace.</p>
+<ol>
+<li><h3>Copy one file</h3>
+<p>From the extracted kit, copy <code>dist/citadel-light-studio.js</code> into your Home Assistant configuration folder at <code>www/citadel-light-studio/citadel-light-studio.js</code></p>
+<p>Create missing folders. Restart Home Assistant if you just created <strong>www</strong>. Only copy the card file there.</p></li>
+<li><h3>Register the card</h3>
+<p>Enable <strong>Advanced mode</strong> in your profile. In <strong>Settings → Dashboards → ⋮ → Resources</strong>, add this <strong>JavaScript module</strong>.</p>
+<code>/local/citadel-light-studio/citadel-light-studio.js?v=rooms1</code>
+<p>Already installed? Edit the existing entry. Refresh your dashboard.</p></li>
+<li><h3>Choose your bulb</h3>
+<p>Edit a dashboard. Select <strong>Add card → Citadel Light Studio</strong>. Name your room, choose one light and tap <strong>Add light</strong>.</p>
+<p>Drag its marker into place. Tap <strong>Apply layout</strong>, then <strong>Save</strong>.</p></li>
+</ol>
+<p><strong>Open the saved dashboard on your phone</strong> in the Home Assistant companion app. Tap the lamp in the picture. Moving the slider can turn on the bulb. Try a small change, then <strong>Revert</strong>.</p>
+<details><summary>Add another room or floor</summary>
+<p>Edit the card and choose <strong>+ Room</strong>. Enter a room name and type. Reuse a floor name to group rooms, or enter a new one. Drag each room and resize it from the corner. Select <strong>Show floor plan</strong>, then apply and save.</p>
+<p>The sample demo resets on reload. It never connects to your home.</p></details>
+<details><summary>Install the optional day and night theme</summary>
+<p>Copy <code>themes/citadel-light-studio.yaml</code> to the same relative path in your configuration folder. If you already merge named themes there, run <strong>frontend.reload_themes</strong>. Otherwise follow the <a href="README.md#enable-the-theme">theme setup guide</a> first.</p>
+<p>Select <strong>Citadel Light Studio</strong> in your Home Assistant profile. The card also works with your current theme.</p></details>
+<details><summary>Update or undo</summary>
+<p>Stop motion before changing files. Keep a copy of your previous card and configuration. To roll back, restore the previous module, resource URL and dashboard configuration, then refresh. Switch your profile back if you changed the theme.</p></details>
+</section>
+</main>
+<footer><a href="GUIDE.md">Customization guide</a><a href="README.md">Installation and recovery</a><a href="terms.txt">Personal use</a></footer>
+</body>
+</html>
