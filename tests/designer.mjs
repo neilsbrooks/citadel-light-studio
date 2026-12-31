@@ -82,6 +82,36 @@ async function exercise(browser, width) {
   assert.ok(narrowed < originalWidth, "Shift+arrow did not resize the room");
   await zone.press("ArrowRight");
   assert.ok((await geometry(zone))[0] > left, "Arrow key did not move the room");
+  assert.match(await pin.innerText(), /\b1\b/);
+  assert.equal(await pin.and(editor.getByRole("button", {
+    name: /^(?=.*\b1\b)(?=.*Sample 2)/,
+  })).count(), 1, "The pin needs its visible number and friendly name");
+  let touchPlacement;
+  if (mobile) {
+    const coordinates = field("#coordinates");
+    assert.equal(await coordinates.getAttribute("role"), "status");
+    const adjust = async (controls, label, target, property, direction) => {
+      const percent = () => target.evaluate((node, key) => parseFloat(node.style[key]), property);
+      const before = await percent();
+      await field(`#${controls} button[aria-label="${label}"]`).tap();
+      const after = await percent();
+      assert.ok((after - before) * direction > 0, label + " did not change placement");
+      // The simulated clock is paused. Allow the coalesced live-region update to run.
+      await page.clock.fastForward(180);
+      const announced = await coordinates.innerText();
+      assert.ok(announced.includes(after + "%"), label + " did not announce the new percentage");
+      return after;
+    };
+    await pin.tap();
+    await field("#pinControls").waitFor({ state: "visible" });
+    const pinX = await adjust("pinControls", "Move light right", pin, "left", 1);
+    await field("#roomControls summary").tap();
+    const w = await adjust("roomControls", "Make room narrower", zone, "width", -1);
+    const x = await adjust("roomControls", "Move room right", zone, "left", 1);
+    touchPlacement = { pinX, w, x };
+    await silence();
+    assert.deepEqual(await page.evaluate(() => window.changes), [], "Touch controls must only edit the draft");
+  }
   await checkWidth();
   await activate(field("#addRoom"));
   await field("#name").fill("Study");
@@ -101,6 +131,7 @@ async function exercise(browser, width) {
   assert.deepEqual(config.rooms.map(r => [r.name, r.entities, r.layout.floor]),
     [["Terrace", [b], "Roof"], ["Study", [a], "Ground"]]);
   const layout = config.rooms[0].layout;
+  if (mobile) assert.deepEqual({ pinX: layout.pins[b][0], w: layout.w, x: layout.x }, touchPlacement);
   assert.equal(layout.type, "patio");
   assert.ok(layout.x > 0 && layout.w < 100 && layout.x + layout.w <= 100);
   assert.ok(layout.y >= 0 && layout.h > 0 && layout.y + layout.h <= 100);

@@ -33,11 +33,12 @@ function movable(el, rect, changed) {
     studioPosition(el,rect);
     changed(rect);
   };
+  el.nudge = (dx,dy,resize=false) => move({...rect},dx,dy,resize);
   el.onkeydown = e => {
     const d = {ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowDown:[0,1]}[e.key];
     if (!d) return;
     e.preventDefault();
-    move({...rect},...d,e.shiftKey);
+    el.nudge(...d,e.shiftKey);
   };
   el.onpointerdown = e => {
     if (!e.isPrimary || e.button !== 0) return;
@@ -64,7 +65,7 @@ export function renderFloor(container, rooms, floor, current, select, change) {
       const grip = document.createElement("span");
       grip.className = "grip";
       zone.append(grip);
-      movable(zone,room.layout,change);
+      movable(zone,room.layout,rect=>change(rect,i));
     }
     container.append(zone);
   });
@@ -129,6 +130,12 @@ class StudioDesigner extends HTMLElement {
         <label>Room type<select id="kind"></select></label>
       </div>
       <div class="scene" aria-label="Light positions"></div>
+      <details id="pinControls" class="adjust" hidden>
+        <summary>Position a light</summary>
+        <select aria-label="Light to position" id="pinSelect"></select>
+        <div class="steps"></div><p class="readout"></p>
+      </details>
+      <span id="coordinates" role="status" aria-atomic="true"></span>
       <div class="between" id="assign" hidden>
         <p id="slotHint" role="status"></p>
         <button id="dropSlots">Skip unused positions</button>
@@ -143,6 +150,10 @@ class StudioDesigner extends HTMLElement {
         <label class="switch"><input type="checkbox" id="show"> Show floor plan</label></div>
       <datalist id="levels"></datalist>
       <div class="map" role="group" aria-label="Room positions"></div>
+      <details id="roomControls" class="adjust">
+        <summary>Room position &amp; size</summary>
+        <div class="steps"></div><p class="readout"></p>
+      </details>
       <button id="tidy">Arrange this floor</button>
       <p class="muted">Drag a room or lamp to move it. Resize a room by its corner. Use arrow keys to move or Shift + arrows to resize.</p>
       <div class="between"><button id="remove">Remove room</button><button id="discard">Reset edits</button></div>
@@ -150,6 +161,9 @@ class StudioDesigner extends HTMLElement {
       <button class="primary" id="apply">Apply layout</button>
     </section>`;
     const $ = id => this.$("#"+id);
+    this.steps("pinControls", "light", () => this.pins[Number($("pinSelect").value)]);
+    this.steps("roomControls", "room", () => this.$('.zone[aria-pressed="true"]'));
+    $("pinSelect").onchange = () => this.pickPin(Number($("pinSelect").value), true);
     const groups = new Map();
     for (const {id,label,group} of roomTypes) {
       if (!groups.has(group)) {
@@ -297,6 +311,7 @@ class StudioDesigner extends HTMLElement {
     this.$("#floor").value = this.current.layout.floor;
     this.$("#kind").value = this.current.layout.type;
     this.$("#remove").disabled = this.rooms.length < 2;
+    this.$("#pinControls").open = false;
     this.$(".notice").textContent = "";
     this.refresh();
   }
@@ -307,7 +322,42 @@ class StudioDesigner extends HTMLElement {
     const floors = [...new Set(this.rooms.map(r=>r.layout.floor))];
     this.$("#levels").replaceChildren(...floors.map(f=>new Option(f,f)));
     renderFloor(this.$(".map"),this.rooms.map((r,i)=>({...r,name:titles[i]})),this.current.layout.floor,
-      this.index,i=>{if (i!==this.index) this.open(i);},()=>this.dirty());
+      this.index,i=>{if (i!==this.index) this.open(i);},(rect,i)=>{
+        this.dirty();
+        this.readout("roomControls", titles[i], rect, true, i===this.index);
+      });
+    this.readout("roomControls",titles[this.index],this.current.layout,false);
+  }
+  steps(panel, subject, target) {
+    const grid=this.$("#"+panel+" .steps");
+    const controls=[["←","left",-1,0],["→","right",1,0],["↑","up",0,-1],["↓","down",0,1]];
+    if (subject==="room") controls.push(["W−","narrower",-1,0,true],["W+","wider",1,0,true],
+      ["H−","shorter",0,-1,true],["H+","taller",0,1,true]);
+    for (const [symbol,word,dx,dy,resize] of controls) {
+      const label = (resize?"Make ":"Move ")+subject+" "+word;
+      const action=button(symbol,()=>target()?.nudge(dx,dy,resize));
+      action.setAttribute("aria-label",label);
+      action.title=label;
+      grid.append(action);
+    }
+  }
+  readout(panel,name,rect,announce,visible=true) {
+    const percent=x=>Math.round(x*10)/10+"%";
+    let text="Left "+percent(rect.x)+", top "+percent(rect.y);
+    if (rect.w) text+=", width "+percent(rect.w)+", height "+percent(rect.h);
+    if (visible) this.$("#"+panel+" .readout").textContent=text;
+    if (!announce) return;
+    clearTimeout(this.sayPosition);
+    this.sayPosition=setTimeout(()=>{this.$("#coordinates").textContent=name+". "+text;},140);
+  }
+  pickPin(index, expand) {
+    const dot=this.pins[index];
+    if (!dot) return;
+    const controls=this.$("#pinControls");
+    if (expand) controls.open=true;
+    this.$("#pinSelect").value=String(index);
+    this.pins.forEach(p=>p.classList.toggle("picked",dot===p));
+    this.readout("pinControls",dot.getAttribute("aria-label"),dot.position,expand);
   }
   dirty() { this.$(".notice").textContent = ""; }
   choices() {
@@ -329,6 +379,9 @@ class StudioDesigner extends HTMLElement {
   }
   visual() {
     const scene = this.$(".scene"), r = this.current, points = studioPins(r);
+    this.pins=[];
+    const picker=this.$("#pinSelect");
+    picker.replaceChildren();
     scene.innerHTML = spaceArt(r.layout.type,["#ffad6e","#977eff","#65e1b4"]);
     const slots = this.slots.get(r);
     this.$("#assign").hidden = !slots;
@@ -349,13 +402,25 @@ class StudioDesigner extends HTMLElement {
       if (!p) return;
       const id = r.entities[i];
       const number = slots ? slots.findIndex(s=>s.id===id)+1 : i+1;
-      const dot = button(String(number),()=>dot.focus({preventScroll:true}));
+      const index=this.pins.length, name=number+" · "+this.label(id);
+      const dot = button(String(number),()=>this.pickPin(index,true));
+      this.pins.push(dot);
+      picker.add(new Option(name,String(index)));
       dot.className = "pin";
-      dot.setAttribute("aria-label","Position "+this.label(id));
-      studioPosition(dot,{x:p[0],y:p[1]});
-      movable(dot,{x:p[0],y:p[1]},({x,y})=>{r.layout.pins[id]=[x,y];this.dirty();});
+      dot.setAttribute("aria-label",name+" · Position light");
+      dot.setAttribute("aria-controls","pinControls");
+      dot.position={x:p[0],y:p[1]};
+      studioPosition(dot,dot.position);
+      movable(dot,dot.position,rect=>{
+        r.layout.pins[id]=[rect.x,rect.y];
+        this.dirty();
+        this.pickPin(index,false);
+        this.readout("pinControls",name,rect,true);
+      });
       scene.append(dot);
     });
+    this.$("#pinControls").hidden=!this.pins.length;
+    this.pickPin(0,false);
   }
   refresh() {
     this.dirty(); this.plan(); this.visual(); this.choices();

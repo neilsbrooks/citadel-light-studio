@@ -2,7 +2,7 @@
 
 const skin = ":host {\n  display:block;\n  min-width:0;\n  color-scheme:dark;\n  --night:#0b0e17;\n  --surface:#161c2b;\n  --line:#323a51;\n  --ink:#f3f5ff;\n  --dim:#b3bed6;\n  --mint:#65e1b4;\n  --lilac:#b4a4ff;\n}\n* {box-sizing:border-box}\n[hidden] {display:none!important}\nha-card {\n  display:block;\n  overflow:hidden;\n  border:1px solid var(--line);\n  border-radius:1.25rem;\n  background:radial-gradient(ellipse 90% 18rem at 15% 0,#1e2542,transparent),var(--night);\n  color:var(--ink);\n}\n.studio {\n  container-type:inline-size;\n  display:grid;\n  grid-template-columns:minmax(0,1fr);\n  gap:.85rem;\n  padding:clamp(.8rem,3vw,1.5rem);\n  font:400 .94rem/1.45 \"Segoe UI\",system-ui,sans-serif;\n  overflow-wrap:anywhere;\n}\nh2,p,section,header,nav {margin:0}\nh2 {font-size:1.65rem;line-height:1.12;font-weight:650;letter-spacing:-.04em}\n.mast,.rooms,.lamps,.tools,.controls,.controls label {\n  display:flex;\n  align-items:center;\n  flex-wrap:wrap;\n  min-width:0;\n  gap:.48rem;\n}\n.mast {justify-content:space-between}\n.wordmark {font:italic 900 1rem \"Segoe UI\",Arial,sans-serif;letter-spacing:.14em;text-transform:uppercase}\n.status {\n  font:.76rem/1.5 \"Cascadia Mono\",Consolas,monospace;\n  color:var(--mint);\n  background:#153236;\n  border:1px solid #29504f;\n  border-radius:2rem;\n  padding:.18rem .65rem;\n}\n.scene {\n  position:relative;\n  isolation:isolate;\n  overflow:hidden;\n  border-radius:1rem;\n  background:var(--night);\n  border:1px solid #3b435f;\n}\n.scene>svg {display:block;width:100%;height:auto}\n.markers {position:absolute;inset:0;pointer-events:none}\nbutton,input {font:inherit;color:inherit;accent-color:var(--mint)}\nbutton {\n  min-height:44px;\n  max-width:100%;\n  padding:.55rem .85rem;\n  font-size:.875rem;\n  font-weight:600;\n  border-radius:.8rem;\n  background:var(--surface);\n  border:1px solid var(--line);\n  cursor:pointer;\n  touch-action:manipulation;\n}\nbutton[aria-pressed=true] {\n  background:#1b343e;\n  border-color:var(--mint);\n  color:var(--mint);\n}\nbutton.primary {background:var(--mint);color:#0a2422;border-color:transparent}\nbutton:disabled,input:disabled {opacity:.55;cursor:default}\n:focus-visible {outline:3px solid var(--lilac);outline-offset:2px}\n.dot,.dot[aria-pressed=true] {\n  position:absolute;\n  transform:translate(-50%,-50%);\n  width:44px;\n  height:44px;\n  background:none;\n  border:0;\n  border-radius:50%;\n  padding:0;\n  display:grid;\n  place-items:center;\n  pointer-events:auto;\n}\n.dot::before {\n  content:\"\";\n  width:14px;\n  height:14px;\n  background:var(--color,var(--mint));\n  border-radius:50%;\n  border:2px solid #fff;\n  box-shadow:0 0 0 3px #090d17bd,0 0 17px 3px var(--color,var(--mint));\n}\n.dot[aria-pressed=true]::after {\n  content:\"\";\n  position:absolute;\n  inset:6px;\n  border:2px solid white;\n  box-shadow:0 0 0 2px #090d17ab;\n  border-radius:50%;\n}\n.dot:focus-visible {outline-color:white;outline-offset:-2px;z-index:1}\n.controls {\n  padding:.55rem .85rem;\n  border:1px solid var(--line);\n  border-radius:.9rem;\n  background:linear-gradient(115deg,#162933,#171d30);\n  gap:.5rem 1rem;\n}\n.controls label {font-size:.86rem;flex-wrap:nowrap}\n.controls label:has(input[type=range]) {flex:1 1 14rem}\ninput[type=range] {min-width:4rem;flex:1;width:100%;height:44px;margin:0}\ninput[type=color] {width:48px;height:44px;padding:3px;border:1px solid #515975;border-radius:.6rem;background:var(--night)}\ninput:not(:disabled) {cursor:pointer}\n.looks {\n  display:grid;\n  grid-template-columns:repeat(auto-fit,minmax(min(100%,8rem),1fr));\n  gap:.55rem;\n}\nbutton.look {\n  display:grid;\n  grid-template-columns:minmax(0,1fr);\n  align-content:start;\n  padding:0 0 .65rem;\n  overflow:hidden;\n  text-align:left;\n}\n.look[aria-pressed=true] {box-shadow:inset 0 -3px var(--mint)}\n.wave {display:block;width:100%;height:auto;margin:0 0 .55rem}\n.look strong,.look small {padding:0 .7rem}\n.look small {margin-top:.15rem;color:var(--dim);font-size:.76rem;font-weight:400}\n.notice,.muted {color:var(--dim);font-size:.86rem}\n.floor {border:1px solid var(--line);background:var(--surface);border-radius:.9rem;padding:0 .8rem .6rem}\n.floor:not([open]) {padding-bottom:0}\n.floor summary {cursor:pointer;padding:.7rem 0;font-weight:600;color:var(--mint)}\n.floor select {font:inherit;color:var(--ink);background:var(--night);border-radius:.65rem;padding:.5rem;max-width:100%;margin-bottom:.7rem}\n.map {position:relative;aspect-ratio:2/1;isolation:isolate;border-radius:.7rem;background-color:var(--night);background-image:radial-gradient(var(--line) 1px,transparent 1.2px);background-size:16px 16px}\n.zone {position:absolute;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-height:0;border:3px solid var(--night);box-shadow:inset 0 0 0 1px var(--line);border-radius:.8rem;padding:.12rem;font-weight:600}\n.zone[aria-pressed=true] {border:3px solid var(--night);box-shadow:inset 0 0 0 2px var(--mint);z-index:1}\n.zone:focus-visible {outline-offset:-5px;z-index:2}\n.notice {border-top:1px solid var(--line);padding-top:.8rem}\n.notice:empty {display:none}\n.error {color:#ffbfa9}\n@container (max-width:24rem) {\n  .tools button,.rooms button {flex:1 1 auto}\n  .looks {grid-template-columns:repeat(2,minmax(0,1fr))}\n  .controls {padding:.4rem .6rem}\n  .controls label {flex-wrap:wrap}\n  .controls input[type=range] {flex-basis:5rem}\n}\n@media (hover:hover) {\n  button:enabled:hover {border-color:var(--lilac);filter:brightness(1.15)}\n}\n@media (prefers-reduced-motion:no-preference) {\n  button {transition:background-color .16s,border-color .16s,filter .16s}\n  .dot::before {transition:background-color .25s,box-shadow .25s}\n}\n";
 
-const designerSkin = ".design {background:var(--night);color:var(--ink);border:1px solid var(--line);border-radius:1.2rem;padding:clamp(.75rem,2vw,1.25rem);gap:.75rem}\n.design .between,.design .pair {display:flex;flex-wrap:wrap;align-items:center;gap:.6rem;justify-content:space-between}\n.design .pair>* {flex:1 1 8rem}\n.design label {display:grid;gap:.3rem;font-size:.85rem;color:var(--dim);min-width:0}\n.design :is(select,input:not([type=checkbox])) {min-width:0;width:100%;max-width:100%;min-height:44px;border:1px solid var(--line);color:var(--ink);background:var(--surface);padding:.48rem .6rem;font:inherit;border-radius:.66rem}\n.design .between>:first-child {min-width:0;flex:1 1 8rem}\n.design .switch {display:flex;align-items:center;min-height:44px;gap:.35rem}\n.design .switch input {width:1.3rem;height:1.3rem}\n.design .scene {isolation:isolate}\n.design .pin {position:absolute;transform:translate(-50%,-50%);cursor:grab;touch-action:none;border:none;padding:0;display:grid;place-items:center;min-height:0;height:42px;width:42px;color:var(--night);background:radial-gradient(circle closest-side,var(--mint) 0 58%,#0b0e17c0 60% 73%,transparent 75%);filter:drop-shadow(0 0 8px #65e1b476)}\n.design .pin:focus-visible {border-radius:50%;z-index:2}\n.design #members {display:grid;gap:.28rem}\n.design #members:empty {display:none}\n.design #members span {padding-inline-start:.4rem;font-size:.9rem}\n.design #members button,.design #remove {font-size:.82rem;color:var(--dim);background:transparent}\n.design .map {aspect-ratio:2/1;box-shadow:0 0 0 1px var(--line)}\n.design .zone {touch-action:none;cursor:grab}\n.design .grip {position:absolute;bottom:0;right:0;width:26px;height:26px;cursor:nwse-resize}\n.design .grip:after {content:\"\";position:absolute;bottom:5px;right:5px;width:9px;height:9px;border:solid currentColor;border-width:0 2px 2px 0}\n.design :is(.zone,.pin):active {cursor:grabbing}\n.design #apply {width:100%}\n.design .mast {margin-bottom:.2rem}\n.design .muted {font-size:.82rem}\n.design .templates {border:1px solid var(--line);border-radius:.8rem;padding:0 .8rem;min-width:0}\n.design .templates summary {cursor:pointer;line-height:1.4;padding:.75rem 0;font-weight:650;color:var(--mint)}\n.design .templates summary:focus-visible {outline:2px solid var(--mint);outline-offset:2px}\n.design .templates[open] {padding-bottom:.85rem}\n.design .templates :is(button,label) {margin:.7rem 0;width:100%}\n.design .templates #openTemplate {padding:.25rem;overflow:hidden;text-overflow:ellipsis}\n.design #openTemplate::file-selector-button {border:0;border-radius:.48rem;background:var(--line);color:var(--ink);font:inherit;min-height:36px;padding:.3rem .65rem;cursor:pointer}\n.design #templateStatus:not(:empty) {color:var(--mint);font-size:.85rem;margin-top:.55rem}\n.design #assign {font-size:.84rem;color:var(--mint)}\n.design #dropSlots {font-size:inherit}\n.design .pin.vacant {width:28px;height:28px;border-radius:50%;border:1px dashed var(--lilac);font-size:.82rem;font-weight:600;color:var(--ink);background:var(--night);filter:none;pointer-events:none}\n@container(max-width:21rem){.design .pair > * {flex-basis:100%}.design .map{aspect-ratio:1.45}}\n";
+const designerSkin = ".design {background:var(--night);color:var(--ink);border:1px solid var(--line);border-radius:1.2rem;padding:clamp(.75rem,2vw,1.25rem);gap:.75rem}\n.design .between,.design .pair {display:flex;flex-wrap:wrap;align-items:center;gap:.6rem;justify-content:space-between}\n.design .pair>* {flex:1 1 8rem}\n.design label {display:grid;gap:.3rem;font-size:.85rem;color:var(--dim);min-width:0}\n.design :is(select,input:not([type=checkbox])) {min-width:0;width:100%;max-width:100%;min-height:44px;border:1px solid var(--line);color:var(--ink);background:var(--surface);padding:.48rem .6rem;font:inherit;border-radius:.66rem}\n.design .between>:first-child {min-width:0;flex:1 1 8rem}\n.design .switch {display:flex;align-items:center;min-height:44px;gap:.35rem}\n.design .switch input {width:1.3rem;height:1.3rem}\n.design .scene {isolation:isolate}\n.design .pin {position:absolute;transform:translate(-50%,-50%);cursor:grab;touch-action:none;border:none;padding:0;display:grid;place-items:center;min-height:0;height:42px;width:42px;color:var(--night);background:radial-gradient(circle closest-side,var(--mint) 0 58%,#0b0e17c0 60% 73%,transparent 75%);filter:drop-shadow(0 0 8px #65e1b476)}\n.design .pin:focus-visible {border-radius:50%;z-index:2}\n.design #members {display:grid;gap:.28rem}\n.design #members:empty {display:none}\n.design #members span {padding-inline-start:.4rem;font-size:.9rem}\n.design #members button,.design #remove {font-size:.82rem;color:var(--dim);background:transparent}\n.design .map {aspect-ratio:2/1;box-shadow:0 0 0 1px var(--line)}\n.design .zone {touch-action:none;cursor:grab}\n.design .grip {position:absolute;bottom:0;right:0;width:26px;height:26px;cursor:nwse-resize}\n.design .grip:after {content:\"\";position:absolute;bottom:5px;right:5px;width:9px;height:9px;border:solid currentColor;border-width:0 2px 2px 0}\n.design :is(.zone,.pin):active {cursor:grabbing}\n.design #apply {width:100%}\n.design .mast {margin-bottom:.2rem}\n.design .muted {font-size:.82rem}\n.adjust {border-radius:.85rem;padding-inline:.75rem;background:var(--surface);border:1px solid var(--line)}\n.adjust summary {cursor:pointer;min-height:44px;padding-block:.72rem;color:var(--lilac);font-weight:600;font-size:.9rem}\n.steps {display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:.3rem;margin-top:.5rem}\n.steps button {padding:0;min-height:44px;background:var(--night);color:var(--ink);font-size:1rem}\n.steps button:active {border-color:var(--mint);color:var(--mint)}\n.readout {font-size:.84rem;color:var(--dim);padding:.55rem 0;font-variant-numeric:tabular-nums}\n.design:has(#pinControls[open]) .pin.picked {outline:2px solid white;border-radius:50%;outline-offset:-4px;z-index:1}\n#coordinates {position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}\n.design .templates {border:1px solid var(--line);border-radius:.8rem;padding:0 .8rem;min-width:0}\n.design .templates summary {cursor:pointer;line-height:1.4;padding:.75rem 0;font-weight:650;color:var(--mint)}\n.design .templates summary:focus-visible {outline:2px solid var(--mint);outline-offset:2px}\n.design .templates[open] {padding-bottom:.85rem}\n.design .templates :is(button,label) {margin:.7rem 0;width:100%}\n.design .templates #openTemplate {padding:.25rem;overflow:hidden;text-overflow:ellipsis}\n.design #openTemplate::file-selector-button {border:0;border-radius:.48rem;background:var(--line);color:var(--ink);font:inherit;min-height:36px;padding:.3rem .65rem;cursor:pointer}\n.design #templateStatus:not(:empty) {color:var(--mint);font-size:.85rem;margin-top:.55rem}\n.design #assign {font-size:.84rem;color:var(--mint)}\n.design #dropSlots {font-size:inherit}\n.design .pin.vacant {width:28px;height:28px;border-radius:50%;border:1px dashed var(--lilac);font-size:.82rem;font-weight:600;color:var(--ink);background:var(--night);filter:none;pointer-events:none}\n@container(max-width:21rem){.design .pair > * {flex-basis:100%}.design .map{aspect-ratio:1.45}}\n";
 
 // Swatches are ordered by palette position. Brightness is a percentage.
 function palette(id, name, category, colors, brightness, seconds = 0) {
@@ -643,11 +643,12 @@ function movable(el, rect, changed) {
     studioPosition(el,rect);
     changed(rect);
   };
+  el.nudge = (dx,dy,resize=false) => move({...rect},dx,dy,resize);
   el.onkeydown = e => {
     const d = {ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowDown:[0,1]}[e.key];
     if (!d) return;
     e.preventDefault();
-    move({...rect},...d,e.shiftKey);
+    el.nudge(...d,e.shiftKey);
   };
   el.onpointerdown = e => {
     if (!e.isPrimary || e.button !== 0) return;
@@ -674,7 +675,7 @@ function renderFloor(container, rooms, floor, current, select, change) {
       const grip = document.createElement("span");
       grip.className = "grip";
       zone.append(grip);
-      movable(zone,room.layout,change);
+      movable(zone,room.layout,rect=>change(rect,i));
     }
     container.append(zone);
   });
@@ -739,6 +740,12 @@ class StudioDesigner extends HTMLElement {
         <label>Room type<select id="kind"></select></label>
       </div>
       <div class="scene" aria-label="Light positions"></div>
+      <details id="pinControls" class="adjust" hidden>
+        <summary>Position a light</summary>
+        <select aria-label="Light to position" id="pinSelect"></select>
+        <div class="steps"></div><p class="readout"></p>
+      </details>
+      <span id="coordinates" role="status" aria-atomic="true"></span>
       <div class="between" id="assign" hidden>
         <p id="slotHint" role="status"></p>
         <button id="dropSlots">Skip unused positions</button>
@@ -753,6 +760,10 @@ class StudioDesigner extends HTMLElement {
         <label class="switch"><input type="checkbox" id="show"> Show floor plan</label></div>
       <datalist id="levels"></datalist>
       <div class="map" role="group" aria-label="Room positions"></div>
+      <details id="roomControls" class="adjust">
+        <summary>Room position &amp; size</summary>
+        <div class="steps"></div><p class="readout"></p>
+      </details>
       <button id="tidy">Arrange this floor</button>
       <p class="muted">Drag a room or lamp to move it. Resize a room by its corner. Use arrow keys to move or Shift + arrows to resize.</p>
       <div class="between"><button id="remove">Remove room</button><button id="discard">Reset edits</button></div>
@@ -760,6 +771,9 @@ class StudioDesigner extends HTMLElement {
       <button class="primary" id="apply">Apply layout</button>
     </section>`;
     const $ = id => this.$("#"+id);
+    this.steps("pinControls", "light", () => this.pins[Number($("pinSelect").value)]);
+    this.steps("roomControls", "room", () => this.$('.zone[aria-pressed="true"]'));
+    $("pinSelect").onchange = () => this.pickPin(Number($("pinSelect").value), true);
     const groups = new Map();
     for (const {id,label,group} of roomTypes) {
       if (!groups.has(group)) {
@@ -907,6 +921,7 @@ class StudioDesigner extends HTMLElement {
     this.$("#floor").value = this.current.layout.floor;
     this.$("#kind").value = this.current.layout.type;
     this.$("#remove").disabled = this.rooms.length < 2;
+    this.$("#pinControls").open = false;
     this.$(".notice").textContent = "";
     this.refresh();
   }
@@ -917,7 +932,42 @@ class StudioDesigner extends HTMLElement {
     const floors = [...new Set(this.rooms.map(r=>r.layout.floor))];
     this.$("#levels").replaceChildren(...floors.map(f=>new Option(f,f)));
     renderFloor(this.$(".map"),this.rooms.map((r,i)=>({...r,name:titles[i]})),this.current.layout.floor,
-      this.index,i=>{if (i!==this.index) this.open(i);},()=>this.dirty());
+      this.index,i=>{if (i!==this.index) this.open(i);},(rect,i)=>{
+        this.dirty();
+        this.readout("roomControls", titles[i], rect, true, i===this.index);
+      });
+    this.readout("roomControls",titles[this.index],this.current.layout,false);
+  }
+  steps(panel, subject, target) {
+    const grid=this.$("#"+panel+" .steps");
+    const controls=[["←","left",-1,0],["→","right",1,0],["↑","up",0,-1],["↓","down",0,1]];
+    if (subject==="room") controls.push(["W−","narrower",-1,0,true],["W+","wider",1,0,true],
+      ["H−","shorter",0,-1,true],["H+","taller",0,1,true]);
+    for (const [symbol,word,dx,dy,resize] of controls) {
+      const label = (resize?"Make ":"Move ")+subject+" "+word;
+      const action=button(symbol,()=>target()?.nudge(dx,dy,resize));
+      action.setAttribute("aria-label",label);
+      action.title=label;
+      grid.append(action);
+    }
+  }
+  readout(panel,name,rect,announce,visible=true) {
+    const percent=x=>Math.round(x*10)/10+"%";
+    let text="Left "+percent(rect.x)+", top "+percent(rect.y);
+    if (rect.w) text+=", width "+percent(rect.w)+", height "+percent(rect.h);
+    if (visible) this.$("#"+panel+" .readout").textContent=text;
+    if (!announce) return;
+    clearTimeout(this.sayPosition);
+    this.sayPosition=setTimeout(()=>{this.$("#coordinates").textContent=name+". "+text;},140);
+  }
+  pickPin(index, expand) {
+    const dot=this.pins[index];
+    if (!dot) return;
+    const controls=this.$("#pinControls");
+    if (expand) controls.open=true;
+    this.$("#pinSelect").value=String(index);
+    this.pins.forEach(p=>p.classList.toggle("picked",dot===p));
+    this.readout("pinControls",dot.getAttribute("aria-label"),dot.position,expand);
   }
   dirty() { this.$(".notice").textContent = ""; }
   choices() {
@@ -939,6 +989,9 @@ class StudioDesigner extends HTMLElement {
   }
   visual() {
     const scene = this.$(".scene"), r = this.current, points = studioPins(r);
+    this.pins=[];
+    const picker=this.$("#pinSelect");
+    picker.replaceChildren();
     scene.innerHTML = spaceArt(r.layout.type,["#ffad6e","#977eff","#65e1b4"]);
     const slots = this.slots.get(r);
     this.$("#assign").hidden = !slots;
@@ -959,13 +1012,25 @@ class StudioDesigner extends HTMLElement {
       if (!p) return;
       const id = r.entities[i];
       const number = slots ? slots.findIndex(s=>s.id===id)+1 : i+1;
-      const dot = button(String(number),()=>dot.focus({preventScroll:true}));
+      const index=this.pins.length, name=number+" · "+this.label(id);
+      const dot = button(String(number),()=>this.pickPin(index,true));
+      this.pins.push(dot);
+      picker.add(new Option(name,String(index)));
       dot.className = "pin";
-      dot.setAttribute("aria-label","Position "+this.label(id));
-      studioPosition(dot,{x:p[0],y:p[1]});
-      movable(dot,{x:p[0],y:p[1]},({x,y})=>{r.layout.pins[id]=[x,y];this.dirty();});
+      dot.setAttribute("aria-label",name+" · Position light");
+      dot.setAttribute("aria-controls","pinControls");
+      dot.position={x:p[0],y:p[1]};
+      studioPosition(dot,dot.position);
+      movable(dot,dot.position,rect=>{
+        r.layout.pins[id]=[rect.x,rect.y];
+        this.dirty();
+        this.pickPin(index,false);
+        this.readout("pinControls",name,rect,true);
+      });
       scene.append(dot);
     });
+    this.$("#pinControls").hidden=!this.pins.length;
+    this.pickPin(0,false);
   }
   refresh() {
     this.dirty(); this.plan(); this.visual(); this.choices();

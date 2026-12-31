@@ -20,6 +20,7 @@ Open the card’s visual editor. Editing the layout sends no commands to your li
 
 - Choose **+ Room** to add another space. Set **Room type** and enter a **Floor** name. Use the same floor name for rooms on one level.
 - Drag a room or lamp pin into position. With a keyboard, focus the room or pin and press the arrow keys to move it. Use **Shift + arrow keys** on a room to resize it.
+- **Tap only.** Tap a pin, or open **Position a light** and choose its number. The arrows move it in 1% steps. For a room use **Room position & size**. The W buttons adjust width and the H buttons adjust height. The editor shows the percentages and announces changes to screen readers.
 - If rooms overlap, use **Arrange this floor** to line them up on a grid. This moves every room on the selected floor. **Reset edits** returns to the last applied layout.
 - Turn on **Show floor plan** if you want a collapsible **Floor plan** on the dashboard. Leave it off for the usual room view.
 - Choose **Apply layout**, then **Save** in Home Assistant.
