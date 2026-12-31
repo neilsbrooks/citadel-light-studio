@@ -1,0 +1,24 @@
+Citadel Light Studio:
+  modes:
+    dark:
+      primary-color: "#65e1b4"
+      accent-color: "#b4a4ff"
+      primary-background-color: "#0b0e17"
+      secondary-background-color: "#101627"
+      card-background-color: "#161c2b"
+      primary-text-color: "#f3f5ff"
+      secondary-text-color: "#b3bed6"
+      text-primary-color: "#0a2422"
+      disabled-text-color: "#8792ad"
+      divider-color: "#323a51"
+    light:
+      primary-color: "#106851"
+      accent-color: "#6852b7"
+      primary-background-color: "#f1f4fa"
+      secondary-background-color: "#e5eaf4"
+      card-background-color: "#ffffff"
+      primary-text-color: "#151b2b"
+      secondary-text-color: "#4f5c75"
+      text-primary-color: "#ffffff"
+      disabled-text-color: "#76839a"
+      divider-color: "#d0d8e8"

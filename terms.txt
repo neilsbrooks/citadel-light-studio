@@ -1,0 +1,5 @@
+Citadel · Personal self-hosting
+
+You may download, install and run the software provided here for your own personal use on infrastructure you control. You may keep private backup copies. You may not redistribute or resell the software or its original artwork.
+
+The product names, logos and original artwork remain reserved. Third-party components remain subject to their respective licenses. Those terms take precedence for the components they cover.
